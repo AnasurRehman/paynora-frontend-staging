@@ -143,6 +143,8 @@ export const api = createApi({
     "BRANCHES",
     "BRANCH",
     "ACCOUNT",
+    "BRAND",
+    "CATEGORY",
   ],
 });
 

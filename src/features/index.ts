@@ -19,3 +19,7 @@ export { default as AppCustomerDetail } from "./Customers/Pages/CustomerDetail";
 export { default as AppBranches } from "./Branch/Pages/Branches";
 export { default as AppAddBranch } from "./Branch/Pages/AddBranch";
 export { default as AppBranchDetail } from "./Branch/Pages/BranchDetails";
+export { default as AppBrand } from "./Brand/Pages/Brand";
+export { default as AppAddBrand } from "./Brand/Pages/AddBrand";
+export { default as AppCategory } from "./Category/Pages/Category";
+export { default as AppAddCategory } from "./Category/Pages/AddCategory";

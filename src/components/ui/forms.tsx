@@ -405,6 +405,8 @@ export const FieldGenerator: React.FC<IFieldGeneratorProps> = ({
         subTitle={f.subTitle}
         innerClassName={f.innerClassName}
         placeholder={f.placeholder}
+        onAddButtonClick={f.onAddButtonClick}
+        onAddButtonText={f.onAddButtonText}
       />
     );
   } else if (f.entity === "auto-complete") {

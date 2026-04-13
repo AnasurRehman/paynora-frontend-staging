@@ -27,8 +27,12 @@ import {
   // useGetAllCustomersQuery,
   useLazyGetAllCustomersQuery,
 } from "@/features/Customers/service";
+import Invoice from "@/components/pdfx/templates/Invoice";
+import Logo from "@/assets/Logo.png";
+import { useSelector } from "react-redux";
+import { RootState } from "@/api/store";
 
-interface SaleItem {
+export interface SaleItem {
   productId: number | null;
   productName: string;
   sellingPrice: number | null;
@@ -47,6 +51,7 @@ const transformAttributes = (attrs: any) => {
 };
 
 const CreateSale: React.FC = () => {
+  const userName = useSelector((state: RootState) => state.auth.userData.name);
   const [customerSearch, setCustomerSearch] = useState<string>("");
   const [customerLocalSearch, setCustomerLocalSearch] = useState<string>("");
   const [checkTotaldiv, setCheckTotaldiv] = useState<boolean>(false);
@@ -56,7 +61,8 @@ const CreateSale: React.FC = () => {
     type: "SUCCESS" | "ERROR" | null;
     message: string;
     open: boolean;
-  }>({ type: null, message: "", open: false });
+    saleId?: string | number;
+  }>({ type: null, message: "", open: false, saleId: "" });
 
   const [createSale, { isLoading }] = useCreateSaleMutation();
 
@@ -147,13 +153,13 @@ const CreateSale: React.FC = () => {
             }
           : null,
     };
-
     await createSale(payload).then((res: any) => {
       if (res?.data) {
         setApiResponse({
           type: "SUCCESS",
           message: res?.data?.Message,
           open: true,
+          saleId: res?.data?.SaleId,
         });
       } else
         setApiResponse({
@@ -370,6 +376,14 @@ const CreateSale: React.FC = () => {
     (sum, item) => sum + Number(item.sellingPrice || 0),
     0,
   );
+
+  const remaining =
+    totalAmount - Number(formik.values.installmentAdvancePaid || 0);
+
+  const installmentCount = Number(formik.values.installmentCount || 0);
+
+  const perInstallment =
+    installmentCount > 0 ? remaining / installmentCount : 0;
 
   const customerOptions =
     GetCustomers?.Data?.map((c: any) => ({
@@ -842,12 +856,16 @@ const CreateSale: React.FC = () => {
                       label="Total Installments"
                       placeholder="Enter No of installments"
                       value={formik.values.installmentCount}
-                      onChange={(e) =>
+                      onChange={(e) => {
                         formik.setFieldValue(
                           "installmentCount",
                           e?.target?.value,
-                        )
-                      }
+                        );
+                        // formik.setFieldValue(
+                        //   "installmentAmount",
+                        //   perInstallment,
+                        // );
+                      }}
                       error={
                         formik.errors.installmentCount &&
                         formik.touched.installmentCount &&
@@ -860,7 +878,8 @@ const CreateSale: React.FC = () => {
                       innerClassName="px-3 py-2 !border-gray-300"
                       label="Installment Amount"
                       placeholder="Enter installment amount"
-                      value={formik.values.installmentAmount}
+                      value={perInstallment || formik.values.installmentAmount}
+                      disabled
                       onChange={(e) =>
                         formik.setFieldValue(
                           "installmentAmount",
@@ -883,6 +902,7 @@ const CreateSale: React.FC = () => {
                 variant={"cancelBtn"}
                 className="border-2 border-neutral-200 p-5 w-1/2 rounded-md"
                 disabled={isLoading}
+                onClick={() => formik.resetForm()}
               >
                 Cancel
               </Button>
@@ -970,44 +990,44 @@ const CreateSale: React.FC = () => {
                         </div>
                       ) : (
                         <>
-                          {GetProducts?.Data?.map(
-                            (item: any, index: number) => (
-                              <div
-                                key={index}
-                                className="p-4 border space-y-1 border-gray-300 rounded-lg my-3"
-                              >
-                                <div className="flex items-center justify-between">
-                                  <h1 className="font-semibold">
-                                    {item.ProductName}
-                                  </h1>
-                                  <Button
-                                    disabled={
-                                      formik.values.saleType === 1 &&
-                                      formik.values.items.length > 0
-                                    }
-                                    className="p-1"
-                                    icon={<Plus />}
-                                    type="button"
-                                    onClick={() => {
-                                      formik.setFieldValue("items", [
-                                        ...formik.values.items,
-                                        {
-                                          productId: item.ProductID,
-                                          productName: item.ProductName,
-                                          sellingPrice: item.SellingPrice,
-                                          attributes: [],
-                                        },
-                                      ]);
-                                    }}
-                                  />
-                                </div>
-                                <div className="flex text-xs space-x-2">
-                                  <h2>Quantity: {item.AvailableQuantity}</h2>
-                                  <h2>Selling: {item.SellingPrice}</h2>
-                                </div>
+                          {GetProducts?.Data?.filter(
+                            (item: any) => item.AvailableQuantity > 0,
+                          )?.map((item: any, index: number) => (
+                            <div
+                              key={index}
+                              className="p-4 border space-y-1 border-gray-300 rounded-lg my-3"
+                            >
+                              <div className="flex items-center justify-between">
+                                <h1 className="font-semibold">
+                                  {item.ProductName}
+                                </h1>
+                                <Button
+                                  disabled={
+                                    formik.values.saleType === 1 &&
+                                    formik.values.items.length > 0
+                                  }
+                                  className="p-1"
+                                  icon={<Plus />}
+                                  type="button"
+                                  onClick={() => {
+                                    formik.setFieldValue("items", [
+                                      ...formik.values.items,
+                                      {
+                                        productId: item.ProductID,
+                                        productName: item.ProductName,
+                                        sellingPrice: item.SellingPrice,
+                                        attributes: [],
+                                      },
+                                    ]);
+                                  }}
+                                />
                               </div>
-                            ),
-                          )}
+                              <div className="flex text-xs space-x-2">
+                                <h2>Quantity: {item.AvailableQuantity}</h2>
+                                <h2>Selling: Rs {item.SellingPrice}</h2>
+                              </div>
+                            </div>
+                          ))}
                         </>
                       )}
                     </>
@@ -1029,7 +1049,7 @@ const CreateSale: React.FC = () => {
                 {formik.values.items.map((item, i) => (
                   <div key={i} className="flex justify-between">
                     <span>{item.productName}</span>
-                    <span>{Number(item.sellingPrice).toLocaleString()}</span>
+                    <span>Rs {Number(item.sellingPrice).toLocaleString()}</span>
                   </div>
                 ))}
               </div>
@@ -1039,6 +1059,7 @@ const CreateSale: React.FC = () => {
                   <div className="flex justify-between">
                     <span>Advance</span>
                     <span>
+                      Rs{" "}
                       {Number(
                         formik.values.installmentAdvancePaid || 0,
                       ).toLocaleString()}
@@ -1048,11 +1069,21 @@ const CreateSale: React.FC = () => {
                   <div className="flex justify-between font-semibold">
                     <span>Remaining</span>
                     <span>
+                      Rs{" "}
                       {(
                         totalAmount -
                         Number(formik.values.installmentAdvancePaid || 0)
                       ).toLocaleString()}
                     </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>No of Installments</span>
+                    <span>{installmentCount}</span>
+                  </div>
+
+                  <div className="flex justify-between font-semibold text-blue-600">
+                    <span>Per Installment Amount</span>
+                    <span>Rs {Math.ceil(perInstallment).toLocaleString()}</span>
                   </div>
                 </div>
               )}
@@ -1060,7 +1091,7 @@ const CreateSale: React.FC = () => {
               <div className="mt-4 flex justify-between items-center border-t pt-3">
                 <span className="text-lg font-semibold">Total</span>
                 <span className="text-xl font-bold text-green-600">
-                  {totalAmount.toLocaleString()}
+                  Rs {totalAmount.toLocaleString()}
                 </span>
               </div>
               <div className="flex items-center space-x-2">
@@ -1089,8 +1120,9 @@ const CreateSale: React.FC = () => {
       <NotificationModal
         open={apiResponse.open}
         setOpen={() => {
-          setApiResponse({ message: "", open: false, type: null });
+          setApiResponse({ message: "", open: false, type: null, saleId: "" });
           formik.resetForm();
+          setCheckTotaldiv(false);
         }}
         title={apiResponse.type ?? ""}
         subtitle={apiResponse.message}
@@ -1104,6 +1136,48 @@ const CreateSale: React.FC = () => {
             <LaptopMinimalCheck className="text-green-500" />
           )
         }
+        type={apiResponse.type}
+        externalDownloadDocument={
+          <Invoice
+            invDate={new Date().toLocaleDateString("en-GB")}
+            invoiceNumber={`INV-${formik.values.saleType === 1 ? "INS" : "FC"}-${apiResponse.saleId}`}
+            logo={Logo}
+            title={`${formik.values.customerName.toUpperCase()} INVOICE`}
+            createdBy={userName}
+            customer={{
+              name: formik.values.customerName,
+              phone: formik.values.customerPhone,
+              cnic: formik.values.customerCNIC,
+              address: formik.values.customerAddress,
+            }}
+            items={formik.values.items}
+            remaining={(
+              totalAmount - Number(formik.values.installmentAdvancePaid || 0)
+            ).toLocaleString()}
+            totalAmount={totalAmount}
+            guarantor={
+              formik.values.guarantorName
+                ? {
+                    name: formik.values.guarantorName,
+                    phone: formik.values.guarantorPhone,
+                    cnic: formik.values.guarantorCNIC,
+                    address: formik.values.guarantorAddress,
+                    relation: formik.values.guarantorRelation,
+                  }
+                : undefined
+            }
+            installment={
+              formik.values.installmentAdvancePaid
+                ? {
+                    advancePaid: Number(formik.values.installmentAdvancePaid),
+                    installmentCount: Number(formik.values.installmentCount),
+                    installmentAmount: Number(formik.values.installmentAmount),
+                  }
+                : undefined
+            }
+          />
+        }
+        externalDownloadFileName={`${formik.values.customerName.toUpperCase()} INVOICE`}
       />
     </>
   );

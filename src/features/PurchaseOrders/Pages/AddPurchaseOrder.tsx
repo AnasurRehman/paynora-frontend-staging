@@ -75,7 +75,7 @@ const AddPurchaseOrders: React.FC = () => {
       // .required("Expected date is required")
       .min(
         new Date(new Date().setHours(0, 0, 0, 0)),
-        "Expected date cannot be in the past"
+        "Expected date cannot be in the past",
       ),
 
     // TotalAmount: Yup.number()
@@ -95,7 +95,7 @@ const AddPurchaseOrders: React.FC = () => {
           UnitCost: Yup.number()
             .required("Unit cost is required")
             .min(0, "Unit cost cannot be negative"),
-        })
+        }),
       )
       .min(1, "At least one product is required")
       .required("Order details are required"),
@@ -119,10 +119,13 @@ const AddPurchaseOrders: React.FC = () => {
     }
 
     if (result?.data) {
-      setApiResult({
-        Status: result?.data?.Status,
-        Message: result?.data?.Message,
-      });
+      navigate(
+        `/portal/purchase-orders/receive-purchase-order/${result?.data?.PurchaseOrderID}`,
+      );
+      // setApiResult({
+      //   Status: result?.data?.Status,
+      //   Message: result?.data?.Message,
+      // });
     } else
       setApiResult({
         Status: false,
@@ -140,7 +143,7 @@ const AddPurchaseOrders: React.FC = () => {
   totalAmount = formik.values.OrderDetails.reduce(
     (sum: number, item: any) =>
       sum + (Number(item.QuantityOrdered) || 0) * (Number(item.UnitCost) || 0),
-    0
+    0,
   );
 
   return (
@@ -238,19 +241,19 @@ const AddPurchaseOrders: React.FC = () => {
                                     (item: any) => ({
                                       label: item.ProductName,
                                       value: item.ProductID,
-                                    })
+                                    }),
                                   )}
                                   onChange={(e) =>
                                     formik.setFieldValue(
                                       `OrderDetails.[${index}].ProductID`,
-                                      e
+                                      e,
                                     )
                                   }
                                   error={getArrayFieldError(
                                     formik,
                                     "OrderDetails",
                                     index,
-                                    "ProductID"
+                                    "ProductID",
                                   )}
                                 />
                               </div>
@@ -267,14 +270,14 @@ const AddPurchaseOrders: React.FC = () => {
                                   onChange={(e) =>
                                     formik.setFieldValue(
                                       `OrderDetails.[${index}].QuantityOrdered`,
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                   error={getArrayFieldError(
                                     formik,
                                     "OrderDetails",
                                     index,
-                                    "QuantityOrdered"
+                                    "QuantityOrdered",
                                   )}
                                 />
                               </div>
@@ -290,14 +293,14 @@ const AddPurchaseOrders: React.FC = () => {
                                   onChange={(e) =>
                                     formik.setFieldValue(
                                       `OrderDetails.[${index}].UnitCost`,
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                   error={getArrayFieldError(
                                     formik,
                                     "OrderDetails",
                                     index,
-                                    "UnitCost"
+                                    "UnitCost",
                                   )}
                                 />
                                 {/* {index > 0 && ( */}
@@ -315,7 +318,7 @@ const AddPurchaseOrders: React.FC = () => {
                                 {/* )} */}
                               </div>
                             </div>
-                          )
+                          ),
                         )}
                       </div>
                     </div>

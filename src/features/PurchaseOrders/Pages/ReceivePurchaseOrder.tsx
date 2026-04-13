@@ -65,7 +65,7 @@ const ReceivePurchaseOrder: React.FC = () => {
 
   const handleExit = () => {
     setApiResult({ Status: null, Message: "" });
-    navigate(-1);
+    navigate("/portal/purchase-orders");
   };
 
   const initialValues = {
@@ -108,7 +108,7 @@ const ReceivePurchaseOrder: React.FC = () => {
               "Received quantity cannot exceed ordered quantity",
               function (value) {
                 return value <= this.parent.QuantityOrdered;
-              }
+              },
             ),
 
           UnitCost: Yup.number()
@@ -125,7 +125,7 @@ const ReceivePurchaseOrder: React.FC = () => {
               then: (schema) =>
                 schema.max(100, "Margin percent cannot exceed 100"),
             }),
-        })
+        }),
       )
       .min(1, "At least one product is required"),
   });
@@ -154,7 +154,7 @@ const ReceivePurchaseOrder: React.FC = () => {
   totalAmount = formik.values.OrderDetails.reduce(
     (sum: number, item: any) =>
       sum + (Number(item.QuantityOrdered) || 0) * (Number(item.UnitCost) || 0),
-    0
+    0,
   );
 
   return (
@@ -204,7 +204,7 @@ const ReceivePurchaseOrder: React.FC = () => {
                   {
                     GetSuppliers?.Data?.find(
                       (item: any) =>
-                        item.SupplierID === formik.values.SupplierID
+                        item.SupplierID === formik.values.SupplierID,
                     )?.SupplierName
                   }
                 </span>
@@ -230,7 +230,7 @@ const ReceivePurchaseOrder: React.FC = () => {
                               GetProducts?.Data?.find(
                                 (product: any) =>
                                   product.ProductID ===
-                                  formik.values.OrderDetails[index].ProductID
+                                  formik.values.OrderDetails[index].ProductID,
                               )?.ProductName
                             }
                           </span>
@@ -248,14 +248,14 @@ const ReceivePurchaseOrder: React.FC = () => {
                               onChange={(e) =>
                                 formik.setFieldValue(
                                   `OrderDetails.[${index}].QuantityReceived`,
-                                  Number(e.target.value)
+                                  Number(e.target.value),
                                 )
                               }
                               error={getArrayFieldError(
                                 formik,
                                 "OrderDetails",
                                 index,
-                                "QuantityReceived"
+                                "QuantityReceived",
                               )}
                             />
                             <FormInput
@@ -268,14 +268,14 @@ const ReceivePurchaseOrder: React.FC = () => {
                               onChange={(e) =>
                                 formik.setFieldValue(
                                   `OrderDetails.[${index}].UnitCost`,
-                                  e.target.value
+                                  e.target.value,
                                 )
                               }
                               error={getArrayFieldError(
                                 formik,
                                 "OrderDetails",
                                 index,
-                                "UnitCost"
+                                "UnitCost",
                               )}
                             />
                             <CustomSelect
@@ -284,7 +284,7 @@ const ReceivePurchaseOrder: React.FC = () => {
                               onChange={(e) => {
                                 formik.setFieldValue(
                                   `OrderDetails.[${index}].MarginType`,
-                                  e
+                                  e,
                                 );
                               }}
                               labelClassName="!font-medium"
@@ -296,7 +296,7 @@ const ReceivePurchaseOrder: React.FC = () => {
                                 formik,
                                 "OrderDetails",
                                 index,
-                                "MarginType"
+                                "MarginType",
                               )}
                             />
                             <FormInput
@@ -309,20 +309,20 @@ const ReceivePurchaseOrder: React.FC = () => {
                               onChange={(e) =>
                                 formik.setFieldValue(
                                   `OrderDetails.[${index}].MarginValue`,
-                                  Number(e.target.value)
+                                  Number(e.target.value),
                                 )
                               }
                               error={getArrayFieldError(
                                 formik,
                                 "OrderDetails",
                                 index,
-                                "MarginValue"
+                                "MarginValue",
                               )}
                             />
                           </div>
                         </div>
                       </div>
-                    )
+                    ),
                   )}
                 </div>
               </div>

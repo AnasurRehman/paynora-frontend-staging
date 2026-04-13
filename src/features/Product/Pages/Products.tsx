@@ -4,14 +4,7 @@ import {
   useDeleteProductsMutation,
   useGetAllProductsQuery,
 } from "../service";
-import {
-  ArchiveRestore,
-  ArchiveX,
-  Funnel,
-  Pencil,
-  Plus,
-  Trash,
-} from "lucide-react";
+import { Funnel, Pencil, Plus, Trash } from "lucide-react";
 import { useParamNavigation } from "@/helper";
 import { useLocation } from "react-router-dom";
 import AddProduct from "./AddProduct";
@@ -118,24 +111,41 @@ const Products: React.FC = () => {
             key: "CreatedOn",
             label: "Created On",
             sortable: true,
-            tooltip: true,
+            // tooltip: true,
+            render: (e) => {
+              return <div className="font-semibold text-sm">{e.CreatedOn}</div>;
+            },
           },
           {
             key: "ProductName",
             label: "Name",
             sortable: true,
           },
-
           {
-            key: "SKU",
-            label: "SKU",
+            key: "ProductDescription",
+            label: "Description",
             sortable: true,
+            tooltip: true,
+            columnAlignClassName: "truncate w-36",
           },
           {
-            key: "AvailableQuantity",
-            label: "Quantity",
-            sortable: true,
+            key: "Details",
+            label: "Details",
+            // sortable: true,
+            render: (e) => (
+              <div className="flex flex-col text-sm">
+                <span>Model: {e.SKU}</span>
+                <span>Brand: {e.BrandName}</span>
+                <span>Category: {e.CategoryName}</span>
+                <span>Quantity: {e.AvailableQuantity}</span>
+              </div>
+            ),
           },
+          // {
+          //   key: "AvailableQuantity",
+          //   label: "Quantity",
+          //   sortable: true,
+          // },
           {
             key: "SellingPrice",
             label: "Selling Price (Avg.)",
@@ -148,16 +158,16 @@ const Products: React.FC = () => {
           //   label: "Description",
           //   sortable: true,
           // },
-          {
-            key: "Active",
-            label: "Status",
-            sortable: true,
-          },
-          {
-            key: "LastModified",
-            label: "Last Modified",
-            sortable: true,
-          },
+          // {
+          //   key: "Active",
+          //   label: "Status",
+          //   sortable: true,
+          // },
+          // {
+          //   key: "LastModified",
+          //   label: "Last Modified",
+          //   sortable: true,
+          // },
         ]}
         headerActionButtons={[
           {
@@ -180,20 +190,20 @@ const Products: React.FC = () => {
             label: "Edit",
             onClick: (e) => handleHeaderActionButtonClick("edit", e),
           },
-          {
-            icon: <ArchiveRestore />,
-            action: "active",
-            label: "Active",
-            onClick: (e) => handleHeaderActionButtonClick("active", e),
-            condition: (record: any) => record.Active.props.value !== "Active",
-          },
-          {
-            icon: <ArchiveX />,
-            action: "inactive",
-            label: "Inactive",
-            onClick: (e) => handleHeaderActionButtonClick("inactive", e),
-            condition: (record: any) => record.Active.props.value === "Active",
-          },
+          // {
+          //   icon: <ArchiveRestore />,
+          //   action: "active",
+          //   label: "Active",
+          //   onClick: (e) => handleHeaderActionButtonClick("active", e),
+          //   condition: (record: any) => record.Active.props.value !== "Active",
+          // },
+          // {
+          //   icon: <ArchiveX />,
+          //   action: "inactive",
+          //   label: "Inactive",
+          //   onClick: (e) => handleHeaderActionButtonClick("inactive", e),
+          //   condition: (record: any) => record.Active.props.value === "Active",
+          // },
           {
             icon: <Trash />,
             action: "delete",

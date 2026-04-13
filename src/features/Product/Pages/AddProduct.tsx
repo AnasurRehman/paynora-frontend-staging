@@ -8,6 +8,8 @@ import {
 import { EntityDrawer, NotificationModal } from "@/components";
 import { Check, TriangleAlert } from "lucide-react";
 import * as Yup from "yup";
+import { useGetAllBrandQuery } from "@/features/Brand/service";
+import { useGetAllCategoryQuery } from "@/features/Category/service";
 
 const AddProduct: React.FC = () => {
   const location = useLocation().pathname.split("/");
@@ -28,6 +30,18 @@ const AddProduct: React.FC = () => {
 
   const [updateProduct, { isLoading: isUpdating }] =
     useUpdateProductsMutation();
+
+  const {
+    data: GetBrand,
+    isLoading: brandLoading,
+    isFetching: brandFetching,
+  } = useGetAllBrandQuery({});
+
+  const {
+    data: GetCategory,
+    isLoading: categoryLoading,
+    isFetching: categoryFetching,
+  } = useGetAllCategoryQuery({});
 
   const handleSubmit = async (data: any) => {
     let result: any;
@@ -56,6 +70,32 @@ const AddProduct: React.FC = () => {
 
   const fields = [
     {
+      name: "Brand",
+      label: "Brand",
+      value: GetProductData?.Data?.BrandID,
+      required: true,
+      entity: "select",
+      items: GetBrand?.Data?.map((item: any) => {
+        return { label: item.BrandName, value: item.BrandID };
+      }),
+      customValidation: Yup.string().required("Brand is required"),
+      onAddButtonClick: () => navigate("/portal/brand/add-brand"),
+      onAddButtonText: "+ Add",
+    },
+    {
+      name: "Category",
+      label: "Category",
+      value: GetProductData?.Data?.CategoryID,
+      required: true,
+      entity: "select",
+      items: GetCategory?.Data?.map((item: any) => {
+        return { label: item.CategoryName, value: item.CategoryID };
+      }),
+      customValidation: Yup.string().required("Category is required"),
+      onAddButtonClick: () => navigate("/portal/category/add-category"),
+      onAddButtonText: "+ Add",
+    },
+    {
       name: "Name",
       label: "Product Name",
       value: GetProductData?.Data?.ProductName,
@@ -64,10 +104,11 @@ const AddProduct: React.FC = () => {
     },
     {
       name: "SKU",
-      label: "Product SKU",
+      label: "Product Model",
       value: GetProductData?.Data?.SKU,
+      placeholder: "Model",
       required: true,
-      customValidation: Yup.string().required("Product SKU is required"),
+      customValidation: Yup.string().required("Product Model is required"),
     },
     {
       name: "Description",
@@ -86,7 +127,14 @@ const AddProduct: React.FC = () => {
         isEditMode={!!ProductID}
         title={ProductID ? "Edit Product" : "Add Product"}
         entityName="Product"
-        loading={isLoading || isFetching}
+        loading={
+          isLoading ||
+          isFetching ||
+          brandLoading ||
+          brandFetching ||
+          categoryLoading ||
+          categoryFetching
+        }
         buttonLoading={isCreating || isUpdating}
       />
       <NotificationModal
