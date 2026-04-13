@@ -22,6 +22,7 @@ import {
 } from "../types";
 import { Loader } from "./miscellaneous";
 import { SimpleTable } from "./table";
+import { pdf } from "@react-pdf/renderer";
 // import { useCreateDynamicDataWithoutFormDataMutation } from "@/features/services";
 function Dialog({
   ...props
@@ -254,7 +255,24 @@ const NotificationModal: React.FC<NotificationModalProps> = ({
   titleClassName,
   confirmButtonLoading,
   dialogClassName,
+  externalDownloadFileName,
+  externalDownloadDocument,
+  type,
 }) => {
+  const handleDownload = async () => {
+    const blob = await pdf(externalDownloadDocument).toBlob();
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = externalDownloadFileName || "invoice.pdf";
+    link.click();
+
+    await URL.revokeObjectURL(url);
+
+    setOpen && setOpen(!open);
+  };
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className={cn(className, "focus:outline-none bg-white")}>
@@ -301,6 +319,22 @@ const NotificationModal: React.FC<NotificationModalProps> = ({
               </DialogDescription>
 
               <div className="flex items-center justify-center gap-4">
+                {externalDownloadDocument && type === "SUCCESS" && (
+                  // <PDFDownloadLink
+                  //   document={externalDownloadDocument}
+                  //   fileName={externalDownloadFileName}
+
+                  // >
+                  <Button
+                    variant="confirmBtn"
+                    type="button"
+                    className="bg-primary px-3 py-2"
+                    onClick={handleDownload}
+                  >
+                    Download PDF
+                  </Button>
+                  // </PDFDownloadLink>
+                )}
                 {confirmButtonText && (
                   <Button
                     className={cn(

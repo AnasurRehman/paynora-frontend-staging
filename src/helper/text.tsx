@@ -1,6 +1,8 @@
 import {
   Boxes,
   Building2,
+  ChartColumnStacked,
+  Dices,
   Home,
   ShoppingBag,
   ShoppingCart,
@@ -67,6 +69,16 @@ export const menuItems = [
         icon: <Users />,
         label: "Customers",
         navigate: "customers",
+      },
+      {
+        icon: <Dices />,
+        label: "Brand",
+        navigate: "brand",
+      },
+      {
+        icon: <ChartColumnStacked />,
+        label: "Category",
+        navigate: "category",
       },
       {
         icon: <Boxes />,

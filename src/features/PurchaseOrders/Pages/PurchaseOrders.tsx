@@ -5,11 +5,10 @@ import {
   useGetAllPurchaseOrdersQuery,
 } from "../service";
 import { ArchiveRestore, Funnel, Pencil, Plus, Trash } from "lucide-react";
-import { useParamNavigation } from "@/helper";
+import { formatDateData, useParamNavigation } from "@/helper";
 import { useLocation } from "react-router-dom";
 import { PageListing, FilterDrawer, Badge } from "@/components";
 import AddPurchaseOrders from "./AddPurchaseOrder";
-import { StyledDataCell } from "@/components/ui/common";
 import ReceivePurchaseOrder from "./ReceivePurchaseOrder";
 
 const INITIAL_FILTERS = {
@@ -21,7 +20,7 @@ const INITIAL_FILTERS = {
   Offset: 0,
   Limit: 10,
   SortBy: "OrderDate",
-  SortOrder: "ASC",
+  SortOrder: "DESC",
   TotalCount: null,
 };
 
@@ -75,7 +74,7 @@ const PurchaseOrders: React.FC = () => {
     ([key, value]) =>
       !["Offset", "Limit", "SortBy", "SortOrder", "TotalCount"].includes(key) &&
       value !== "" &&
-      value !== null
+      value !== null,
   );
 
   const filteredRecords = isFiltered ? GetPurchaseOrders?.Count : undefined;
@@ -112,15 +111,15 @@ const PurchaseOrders: React.FC = () => {
                 purchaseOrder.Status.toLowerCase() === "received"
                   ? "paid"
                   : purchaseOrder.Status.toLowerCase() === "pending"
-                  ? "inactive"
-                  : "refunded"
+                    ? "inactive"
+                    : "refunded"
               }
               value={
                 purchaseOrder.Status.toLowerCase() === "received"
                   ? "Received"
                   : purchaseOrder.Status.toLowerCase() === "pending"
-                  ? "Pending"
-                  : "Partially Received"
+                    ? "Pending"
+                    : "Partially Received"
               }
             />
           ),
@@ -128,40 +127,59 @@ const PurchaseOrders: React.FC = () => {
         headers={[
           {
             key: "OrderDate",
-            label: "Order Date",
+            label: "Date",
             sortable: true,
             render: (e: any) =>
               e?.OrderDate ? (
-                <StyledDataCell createdOn={e?.OrderDate} />
+                (() => {
+                  const { day, month, year } = formatDateData(e.OrderDate);
+                  return (
+                    <div className="text-start text-textBlack">
+                      <h1 className="font-semibold">
+                        {month} {day}, {year}
+                      </h1>
+                    </div>
+                  );
+                })()
               ) : (
                 <span>--</span>
               ),
           },
-          {
-            key: "ExpectedDate",
-            label: "Expected Date",
-            sortable: true,
-            render: (e: any) =>
-              e?.ExpectedDate ? (
-                <StyledDataCell createdOn={e?.ExpectedDate} />
-              ) : (
-                <span>--</span>
-              ),
-          },
-          {
-            key: "ReceivedDate",
-            label: "Received Date",
-            sortable: true,
-            render: (e: any) =>
-              e?.ReceivedDate ? (
-                <StyledDataCell createdOn={e?.ReceivedDate} />
-              ) : (
-                <span>--</span>
-              ),
-          },
+          // {
+          //   key: "ExpectedDate",
+          //   label: "Expected Date",
+          //   sortable: true,
+          //   render: (e: any) =>
+          //     e?.ExpectedDate ? (
+          //       <StyledDataCell createdOn={e?.ExpectedDate} />
+          //     ) : (
+          //       <span>--</span>
+          //     ),
+          // },
+          // {
+          //   key: "ReceivedDate",
+          //   label: "Received Date",
+          //   sortable: true,
+          //   render: (e: any) =>
+          //     e?.ReceivedDate ? (
+          //       <StyledDataCell createdOn={e?.ReceivedDate} />
+          //     ) : (
+          //       <span>--</span>
+          //     ),
+          // },
           {
             key: "SupplierName",
             label: "Supplier Name",
+            sortable: true,
+          },
+          {
+            key: "BrandName",
+            label: "Brand Name",
+            sortable: true,
+          },
+          {
+            key: "ProductName",
+            label: "Product Name",
             sortable: true,
           },
 

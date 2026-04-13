@@ -325,7 +325,7 @@ const Sidebar: React.FC = () => {
             </div>
           ))}
         </div>
-        <div className="border-t pt-3 px-6 border-border-gray/20  ">
+        <div className="sticky bottom-0 bg-white border-t pt-3 px-6 border-border-gray/20  ">
           <Button
             onClick={() => {
               dispatch(logout());

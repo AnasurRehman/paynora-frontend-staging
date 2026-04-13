@@ -39,6 +39,8 @@ import {
   AppBranches,
   AppBranchDetail,
   AppAccountDetail,
+  AppBrand,
+  AppCategory,
 } from "@/features";
 
 const LogoutWarningDialog: React.FC<{
@@ -235,11 +237,20 @@ const PrivateRoutes: React.FC = () => {
         path: "branches/detail/:BranchID",
         component: <AppBranchDetail />,
       },
+      {
+        path: "brand/*",
+        component: <AppBrand />,
+      },
+      {
+        path: "category/*",
+        component: <AppCategory />,
+      },
     ],
     [],
   );
 
   const errorModal = useMemo(() => {
+    console.log("🚀 ~ PrivateRoutes ~ errObj:", errObj);
     if (
       !errObj ||
       Number(errObj.status) < 500 ||
@@ -256,6 +267,8 @@ const PrivateRoutes: React.FC = () => {
         setOpen={() => dispatch(setErrorObject({ status: null, message: "" }))}
         title="Something Went Wrong"
         subtitle={errObj.message}
+        confirmButtonClassName="bg-primary"
+        // confirmButtonvariant="confirmBtn"
         confirmButtonText={
           errObj?.returnKey
             ? "Go Back"

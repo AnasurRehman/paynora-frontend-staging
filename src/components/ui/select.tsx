@@ -295,28 +295,40 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   icon,
   isDisabled,
   placeholder,
+  onAddButtonClick,
+  onAddButtonText,
 }) => {
   // const handleSelectChange = (val: string | number) => {
   //   onChange(Number(val));
   // };
   return (
     <div className={cn(className, "")}>
-      <div className="flex">
-        {label && (
-          <Label
-            className={cn(
-              "mb-2 text-md leading-lg font-medium text-textBlue break-all truncate font-inter",
-              labelClassName,
-            )}
-          >
-            {label}
-          </Label>
-        )}
-        {required && (
-          <span className="inline-block pb-1.5 pl-1 text-sm text-error-maindark">
-            *
-          </span>
-        )}
+      <div className="flex justify-between">
+        <span className="flex">
+          {label && (
+            <Label
+              className={cn(
+                "mb-2 text-md leading-lg font-medium text-textBlue break-all truncate font-inter",
+                labelClassName,
+              )}
+            >
+              {label}
+            </Label>
+          )}
+          {required && (
+            <span className="inline-block pb-1.5 pl-1 text-sm text-error-maindark">
+              *
+            </span>
+          )}
+        </span>
+        <Button
+          variant={"labelBtn"}
+          className="mb-2"
+          onClick={onAddButtonClick}
+          type="button"
+        >
+          {onAddButtonText}
+        </Button>
       </div>
       <div className={cn("flex flex-col items-start ", innerClassName)}>
         <Select

@@ -17,18 +17,11 @@ export interface SignInProps {
 
 const Login: React.FC = () => {
   const dispatch = useDispatch();
-  // const [initialValues, setInitialValues] = useState<SignInProps>({
-  //   Email: "",
-  //   Password: "",
-  //   rememberMe: false,
-  // });
-
   const [apiError, setApiError] = useState<string>("");
   const [login, { isLoading }] = useLogInMutation();
   const handleLogin = async ({
     Email,
     Password,
-    // rememberMe,
   }: {
     Email: string;
     Password: string;

@@ -1,9 +1,15 @@
 import { type VariantProps } from "class-variance-authority";
 import { buttonVariants } from "./ui/button";
-import type { MouseEventHandler, ReactNode, SetStateAction } from "react";
+import type {
+  MouseEventHandler,
+  ReactElement,
+  ReactNode,
+  SetStateAction,
+} from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { ApexOptions } from "apexcharts";
+import { DocumentProps } from "@react-pdf/renderer";
 
 export interface IInputProps {
   name?: string;
@@ -335,6 +341,8 @@ export interface CustomSelectProps {
   isDisabled?: boolean;
   placeholder?: string;
   onSearch?: (e: string | number) => void;
+  onAddButtonClick?: any;
+  onAddButtonText?: string;
 }
 
 export interface CustomAutoCompleteSelectProps {
@@ -505,6 +513,8 @@ export interface FieldConfig {
   maxFiles?: number;
   placeName?: string;
   maxLength?: number;
+  onAddButtonClick?: any;
+  onAddButtonText?: string;
 }
 
 export interface IFormGeneratorProps {
@@ -911,6 +921,9 @@ export interface NotificationModalProps {
   titleClassName?: string;
   dialogClassName?: string;
   confirmButtonLoading?: boolean;
+  externalDownloadFileName?: string;
+  externalDownloadDocument?: ReactElement<DocumentProps>;
+  type?: "SUCCESS" | "ERROR" | null;
 }
 
 export interface IGridEmployeeCard {
