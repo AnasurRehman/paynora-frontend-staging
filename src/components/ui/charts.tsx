@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import ApexCharts from "react-apexcharts";
-import { ApexOptions } from "apexcharts";
+// import { any } from "apexcharts";
 import {
   DoughnutChartProps,
   SimplePieChartCardProps,
@@ -14,7 +14,7 @@ import { ShoppingCart } from "lucide-react";
 import { BarChartCardProps, IntervalKey } from "../types";
 
 const VerticleChart: React.FC<VerticleChartProps> = ({ expense, revenue }) => {
-  const options: ApexOptions = {
+  const options: any = {
     chart: {
       type: "bar" as const,
       stacked: true,
@@ -215,7 +215,7 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
     };
   }, [data, selectedInterval]);
 
-  const baseOptions: ApexCharts.ApexOptions = {
+  const baseOptions: any = {
     chart: {
       height,
       type: "bar",
@@ -242,7 +242,7 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
     },
     yaxis: {
       labels: {
-        formatter: (val) => val + "",
+        formatter: (val: any) => val + "",
         offsetX: -15,
         style: {
           colors: "#6B7280",
@@ -342,7 +342,7 @@ const PieChartCard: React.FC<SimplePieChartCardProps> = ({
   className,
   colors,
 }) => {
-  const baseOptions: ApexOptions = {
+  const baseOptions: any = {
     chart: {
       type: "pie",
       toolbar: { show: false },

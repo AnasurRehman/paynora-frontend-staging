@@ -8,7 +8,7 @@ import type {
 } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { ApexOptions } from "apexcharts";
+// import { ApexOptions } from "apexcharts";
 import { DocumentProps } from "@react-pdf/renderer";
 
 export interface IInputProps {
@@ -697,7 +697,7 @@ export interface SimplePieChartCardProps {
   title: string;
   data: number[];
   labels: string[];
-  options?: ApexOptions;
+  options?: any;
   height?: number;
   headerIcon?: React.ReactNode;
   className?: string;
