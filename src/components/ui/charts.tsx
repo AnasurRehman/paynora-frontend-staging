@@ -172,10 +172,11 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
     const currentData = data[selectedInterval];
 
     const purchaseData =
-      currentData.find((series) => series.name === "Closed Tickets")?.data ||
-      [];
+      currentData.find((series: any) => series.name === "Closed Tickets")
+        ?.data || [];
     const salesData =
-      currentData.find((series) => series.name === "Open Tickets")?.data || [];
+      currentData.find((series: any) => series.name === "Open Tickets")?.data ||
+      [];
 
     let purchaseSum = 0;
     let salesSum = 0;
