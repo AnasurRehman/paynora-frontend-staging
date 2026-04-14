@@ -41,7 +41,7 @@ const Category: React.FC = () => {
     data: GetCategory,
     isLoading,
     isFetching,
-  } = useGetAllCategoryQuery({ filters });
+  } = useGetAllCategoryQuery({ filters }, { refetchOnMountOrArgChange: true });
 
   const [ChangingStatus] = useChangeCategoryStatusMutation();
   const [DeletingCategory] = useDeleteCategoryMutation();

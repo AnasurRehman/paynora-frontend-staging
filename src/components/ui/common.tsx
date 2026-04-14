@@ -18,14 +18,14 @@ interface StyledDateProps {
   date: string;
 }
 const StyledDate: React.FC<StyledDateProps> = ({ date }) => {
-  const { day, month, year, formattedTime } = formatDateData(date);
+  const { day, month, year } = formatDateData(date);
 
   return (
     <div className="text-start text-textBlack">
-      <h1 className="font-semibold">
-        {month} {day},{year}
+      <h1 className="font-semibold text-sm">
+        {day}/{month}/{year}
       </h1>
-      <span className="text-sm font-medium">{formattedTime}</span>
+      {/* <span className="text-sm font-medium">{formattedTime}</span> */}
     </div>
   );
 };

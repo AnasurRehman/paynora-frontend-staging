@@ -187,17 +187,17 @@ const ReceivePurchaseOrder: React.FC = () => {
           <FormikProvider value={formik}>
             <Form id="purchaseOrder" className="px-4 space-y-4">
               <div className="flex space-x-2">
-                <h1 className="font-semibold text-textBlack">Order Date:</h1>
+                <h1 className="font-semibold text-textBlack">Date:</h1>
                 <span className="text-textBlack">
                   {GetPurchaseOrderData?.Data?.OrderDate}
                 </span>
               </div>
-              <div className="flex space-x-2">
+              {/* <div className="flex space-x-2">
                 <h1 className="font-semibold text-textBlack">Expected Date:</h1>
                 <span className="text-textBlack">
                   {formik.values.ExpectedDate ?? "--"}
                 </span>
-              </div>
+              </div> */}
               <div className="flex space-x-2">
                 <h1 className="font-semibold text-textBlack">Supplier Name:</h1>
                 <span className="text-textBlack break-all">

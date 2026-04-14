@@ -250,7 +250,6 @@ const PrivateRoutes: React.FC = () => {
   );
 
   const errorModal = useMemo(() => {
-    console.log("🚀 ~ PrivateRoutes ~ errObj:", errObj);
     if (
       !errObj ||
       Number(errObj.status) < 500 ||

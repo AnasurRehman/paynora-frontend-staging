@@ -135,8 +135,8 @@ const PurchaseOrders: React.FC = () => {
                   const { day, month, year } = formatDateData(e.OrderDate);
                   return (
                     <div className="text-start text-textBlack">
-                      <h1 className="font-semibold">
-                        {month} {day}, {year}
+                      <h1 className="font-semibold text-sm">
+                        {day}/{month}/{year}
                       </h1>
                     </div>
                   );

@@ -111,10 +111,10 @@ const Products: React.FC = () => {
             key: "CreatedOn",
             label: "Created On",
             sortable: true,
-            // tooltip: true,
-            render: (e) => {
-              return <div className="font-semibold text-sm">{e.CreatedOn}</div>;
-            },
+            tooltip: true,
+            // render: (e) => {
+            //   return <div className="font-semibold text-sm">{e.CreatedOn}</div>;
+            // },
           },
           {
             key: "ProductName",

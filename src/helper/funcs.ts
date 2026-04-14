@@ -11,7 +11,7 @@ export const formatDateData = (utcTimeString: string) => {
 
   // Extract components
   const day = dateObj.getDate().toString().padStart(2, "0");
-  const month = dateObj.toLocaleString("default", { month: "short" });
+  const month = dateObj.toLocaleString("default", { month: "2-digit" });
   const year = dateObj.getFullYear();
 
   let hours = dateObj.getHours();
@@ -40,7 +40,7 @@ export const getArrayFieldError = (
   formik: any,
   arrayName: string,
   index: number,
-  field: string
+  field: string,
 ): string | undefined => {
   return formik.touched?.[arrayName]?.[index]?.[field]
     ? (formik.errors?.[arrayName]?.[index]?.[field] as string)
@@ -69,7 +69,7 @@ export const getRowOptions = (rows: number): string[] => {
 
 export const RemoveFilterFromArray = (
   filterValue: string,
-  filters: string[]
+  filters: string[],
 ) => {
   let result: string[] = [];
 
@@ -85,7 +85,7 @@ export const RemoveFilterFromArray = (
 export const getRowRangeText = (
   rows: number,
   rowsPerPage: number,
-  position: number
+  position: number,
 ): string => {
   let result = "0 of 0";
   const tablePosition = position + 1;
@@ -122,7 +122,7 @@ export const arrayBufferToBase64 = (buffer: any) => {
 
 export const getTagsFromMapping = (
   path: string,
-  method: HttpMethod = "GET"
+  method: HttpMethod = "GET",
 ): ApiTags[] => {
   const config = tagMapping[path];
 
@@ -218,7 +218,7 @@ export const decryptData = (encryptedData: any) => {
   try {
     const bytes = CryptoJS.AES.decrypt(
       encryptedData,
-      import.meta.env.IM_SECRET_KEY
+      import.meta.env.IM_SECRET_KEY,
     );
     const decrypted = bytes.toString(CryptoJS.enc.Utf8);
     return JSON.parse(decrypted);
@@ -261,12 +261,12 @@ export const formatNumber = (num: number) => {
 };
 
 export const buildQueryFromFilters = (
-  filters: Record<string, string | number | undefined>
+  filters: Record<string, string | number | undefined>,
 ) => {
   return Object.entries(filters)
     .filter(([_, v]) => v !== undefined && v !== null && v !== "")
     .map(
-      ([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`
+      ([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`,
     )
     .join("&");
 };
@@ -342,6 +342,6 @@ export const truncateText = (text: string, limit = 20) => {
 export const cleanFilters = (filters = {}) =>
   Object.fromEntries(
     Object.entries(filters).filter(
-      ([_, value]) => value !== "" && value !== null && value !== undefined
-    )
+      ([_, value]) => value !== "" && value !== null && value !== undefined,
+    ),
   );

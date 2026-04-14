@@ -90,6 +90,20 @@ const Customers: React.FC = () => {
             label: "Created On",
             sortable: true,
             tooltip: true,
+            // render: (e: any) => {e?.OrderDate ? (
+            //                 (() => {
+            //                   const { day, month, year } = formatDateData(e.OrderDate);
+            //                   return (
+            //                     <div className="text-start text-textBlack">
+            //                       <h1 className="font-semibold">
+            //                         {month} {day}, {year}
+            //                       </h1>
+            //                     </div>
+            //                   );
+            //                 })()
+            //               ) : (
+            //                 <span>--</span>
+            //               )},
           },
           {
             key: "Name",

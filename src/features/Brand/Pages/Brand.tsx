@@ -40,7 +40,7 @@ const Brand: React.FC = () => {
     data: GetBrand,
     isLoading,
     isFetching,
-  } = useGetAllBrandQuery({ filters });
+  } = useGetAllBrandQuery({ filters }, { refetchOnMountOrArgChange: true });
 
   const [ChangingStatus] = useChangeBrandStatusMutation();
   const [DeletingBrand] = useDeleteBrandMutation();

@@ -84,6 +84,7 @@ const SupplierDetails: React.FC = () => {
           </div>
           <ListingTable
             data={data?.Ledger}
+            defaultSort={{ direction: "ASC", key: "TransactionDate" }}
             headers={[
               {
                 key: "TransactionDate",

@@ -8,7 +8,7 @@ import {
 import {
   Button,
   CustomSelect,
-  DateInput,
+  // DateInput,
   DrawerFooter,
   DrawerHeader,
   FormInput,
@@ -115,7 +115,7 @@ const AddPurchaseOrders: React.FC = () => {
     if (PurchaseOrderID) {
       result = await updatePurchaseOrder({ PurchaseOrderID, ...data });
     } else {
-      result = await createPurchaseOrder(data);
+      result = await createPurchaseOrder({ ExpectedDate: new Date(), ...data });
     }
 
     if (result?.data) {
@@ -175,7 +175,10 @@ const AddPurchaseOrders: React.FC = () => {
         }
         children={
           <FormikProvider value={formik}>
-            <Form id="purchaseOrder" className="px-4 space-y-4">
+            <Form
+              id="purchaseOrder"
+              className="px-4 space-y-4 h-screen overflow-auto"
+            >
               <CustomSelect
                 label={"Select Supplier"}
                 required
@@ -187,7 +190,7 @@ const AddPurchaseOrders: React.FC = () => {
                 })}
                 error={getFieldError(formik, "SupplierID")}
               />
-              <DateInput
+              {/* <DateInput
                 value={formik.values.ExpectedDate ?? new Date()}
                 labelClassName="font-normal"
                 onChange={(e: Date | undefined) =>
@@ -196,7 +199,7 @@ const AddPurchaseOrders: React.FC = () => {
                 label="Select Expected Date"
                 minDate={new Date()}
                 error={getFieldError(formik, "ExpectedDate")}
-              />
+              /> */}
               <FieldArray
                 name="OrderDetails"
                 render={(order) => {
