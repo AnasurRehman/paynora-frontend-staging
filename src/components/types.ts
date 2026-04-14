@@ -8,7 +8,7 @@ import type {
 } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-// import { ApexOptions } from "apexcharts";
+
 import { DocumentProps } from "@react-pdf/renderer";
 
 export interface IInputProps {
@@ -681,17 +681,17 @@ export type IntervalKey =
   | "Yearly"
   | "LastMonth";
 
-export interface BarChartCardProps {
-  title: string;
-  intervals: readonly IntervalKey[];
-  defaultInterval?: IntervalKey;
-  data: Record<IntervalKey, ApexAxisChartSeries>;
-  categories: Record<IntervalKey, string[]>;
-  options?: ApexCharts.ApexOptions;
-  height?: number;
-  headerIcon?: React.ReactNode;
-  className?: string;
-}
+// export interface BarChartCardProps {
+//   title: string;
+//   intervals: readonly IntervalKey[];
+//   defaultInterval?: IntervalKey;
+//   data: Record<IntervalKey, ApexAxisChartSeries>;
+//   categories: Record<IntervalKey, string[]>;
+//   options?: ApexCharts.ApexOptions;
+//   height?: number;
+//   headerIcon?: React.ReactNode;
+//   className?: string;
+// }
 
 export interface SimplePieChartCardProps {
   title: string;

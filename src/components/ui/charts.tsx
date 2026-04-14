@@ -11,7 +11,10 @@ import {
 import { Card, CardContent } from "./card";
 import { cn } from "@/lib/utils";
 import { ShoppingCart } from "lucide-react";
-import { BarChartCardProps, IntervalKey } from "../types";
+import {
+  //  BarChartCardProps,
+  IntervalKey,
+} from "../types";
 
 const VerticleChart: React.FC<VerticleChartProps> = ({ expense, revenue }) => {
   const options: any = {
@@ -155,7 +158,7 @@ const DoughnutChart: React.FC<DoughnutChartProps> = ({
   );
 };
 
-const BarChartCard: React.FC<BarChartCardProps> = ({
+const BarChartCard: React.FC<any> = ({
   title,
   intervals,
   defaultInterval = "Yearly",
@@ -275,7 +278,7 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
 
           {/* Time Interval Buttons */}
           <div className="flex items-center gap-0 bg-gray-100 rounded-md border border-gray-300">
-            {intervals.map((interval, index) => (
+            {intervals.map((interval: any, index: number) => (
               <button
                 key={interval}
                 onClick={() => setSelectedInterval(interval)}
