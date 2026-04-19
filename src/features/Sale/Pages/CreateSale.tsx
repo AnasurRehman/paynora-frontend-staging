@@ -488,6 +488,7 @@ const CreateSale: React.FC = () => {
                   className="h-fit  col-span-1"
                   innerClassName="px-3 py-2 !border-gray-300"
                   label="Customer Phone"
+                  type="number"
                   placeholder="Enter Customer Phone"
                   value={formik.values.customerPhone}
                   onChange={(e) =>

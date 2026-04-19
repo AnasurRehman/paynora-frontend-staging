@@ -86,6 +86,12 @@ const Customers: React.FC = () => {
         }))}
         headers={[
           {
+            key: "CustomerID",
+            label: "Customer ID",
+            dataClassName: "pl-10 font-bold text-sm",
+            // columnAlignClassName: "text-center",
+          },
+          {
             key: "CreatedOn",
             label: "Created On",
             sortable: true,
