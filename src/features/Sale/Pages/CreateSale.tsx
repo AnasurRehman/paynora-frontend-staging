@@ -999,9 +999,17 @@ const CreateSale: React.FC = () => {
                               className="p-4 border space-y-1 border-gray-300 rounded-lg my-3"
                             >
                               <div className="flex items-center justify-between">
-                                <h1 className="font-semibold">
-                                  {item.ProductName}
-                                </h1>
+                                <div className="flex items-start flex-col">
+                                  <h1 className="font-semibold">
+                                    {item.ProductName}
+                                  </h1>
+                                  <h1 className="font-semibold text-xs">
+                                    Brand: {item.BrandName ?? "--"}
+                                  </h1>
+                                  <h1 className="font-semibold text-xs">
+                                    Model: {item.SKU ?? "--"}
+                                  </h1>
+                                </div>
                                 <Button
                                   disabled={
                                     formik.values.saleType === 1 &&
