@@ -54,6 +54,7 @@ const FormInput: React.FC<IInputProps> = ({
   minDate,
   onKeyDown,
   pattern,
+  onWheel,
 }) => {
   const [inputType, setInputType] = React.useState<string>(type);
   const togglePasswordVisibility = () => {
@@ -135,6 +136,7 @@ const FormInput: React.FC<IInputProps> = ({
           onKeyDown={handleKeyDown}
           min={inputType === "date" ? minDate || today : undefined}
           pattern={pattern}
+          onWheel={onWheel}
         />
         {post && <span className="">{post}</span>}
         {isPassword && (

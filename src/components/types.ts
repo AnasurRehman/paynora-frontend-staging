@@ -41,6 +41,7 @@ export interface IInputProps {
   buttonDisabled?: boolean;
   minDate?: string;
   pattern?: string;
+  onWheel?: any;
 }
 
 export interface OTPInputProps {

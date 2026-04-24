@@ -50,6 +50,20 @@ const transformAttributes = (attrs: any) => {
   }, {});
 };
 
+// Prevents mouse scroll from changing number input values
+const preventScrollChange = (e: React.WheelEvent<HTMLInputElement>) => {
+  (e.target as HTMLInputElement).blur();
+};
+
+// Formats a raw digit string into XXXXX-XXXXXXX-X pattern
+// Returns the masked display string; strip dashes before storing/validating
+const formatCNIC = (value: string): string => {
+  const digits = value.replace(/\D/g, "").slice(0, 13);
+  if (digits.length <= 5) return digits;
+  if (digits.length <= 12) return `${digits.slice(0, 5)}-${digits.slice(5)}`;
+  return `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}`;
+};
+
 const CreateSale: React.FC = () => {
   const userName = useSelector((state: RootState) => state.auth.userData.name);
   const [customerSearch, setCustomerSearch] = useState<string>("");
@@ -126,7 +140,7 @@ const CreateSale: React.FC = () => {
       customer: {
         name: e.customerName,
         phone: e.customerPhone,
-        cnic: e.customerCNIC,
+        cnic: e.customerCNIC.replace(/\D/g, ""),
         address: e.customerAddress,
       },
       saleType: e.saleType === 1 ? "INSTALLMENT" : "FULL",
@@ -146,7 +160,7 @@ const CreateSale: React.FC = () => {
         e.saleType === 1
           ? {
               name: e?.guarantorName,
-              cnic: e?.guarantorCNIC,
+              cnic: e?.guarantorCNIC?.replace(/\D/g, ""),
               phone: e?.guarantorPhone,
               relation: e?.guarantorRelation,
               address: e?.guarantorAddress,
@@ -204,14 +218,12 @@ const CreateSale: React.FC = () => {
         return true;
       })
       .matches(/^\+?\d+$/, "Phone must contain only numbers and a '+' prefix"),
-    customerCNIC: Yup.number()
-      .typeError("CNIC must be a number")
+    customerCNIC: Yup.string()
       .required("Customer CNIC is required")
-      .test(
-        "len",
-        "CNIC must be exactly 13 digits",
-        (val: any) => val && val.toString().length === 13,
-      ),
+      .test("len", "CNIC must be exactly 13 digits", (val) => {
+        if (!val) return false;
+        return val.replace(/\D/g, "").length === 13;
+      }),
     customerAddress: Yup.string().required("Customer address is required"),
 
     saleType: Yup.number().oneOf([0, 1]).required("Sale type is required"),
@@ -279,7 +291,31 @@ const CreateSale: React.FC = () => {
           schema
             .typeError("Installment amount must be a number")
             .positive("Installment must be greater than 0")
-            .required("Installment amount is required"),
+            .required("Installment amount is required")
+            .test(
+              "matches-calculated",
+              "Amount doesn't match: (Total − Advance) ÷ No. of Installments",
+              function (value) {
+                const { installmentAdvancePaid, installmentCount, items } =
+                  this.parent;
+                if (
+                  !value ||
+                  !installmentCount ||
+                  Number(installmentCount) <= 0
+                )
+                  return true;
+                const total = (items ?? []).reduce(
+                  (sum: number, item: any) =>
+                    sum + Number(item?.sellingPrice || 0),
+                  0,
+                );
+                const calculated =
+                  (total - Number(installmentAdvancePaid || 0)) /
+                  Number(installmentCount);
+                // Allow up to 1 rupee rounding tolerance
+                return Math.abs(Number(value) - calculated) < 1;
+              },
+            ),
         otherwise: (schema) => schema.notRequired(),
       }),
 
@@ -287,17 +323,15 @@ const CreateSale: React.FC = () => {
       is: 1,
       then: (schema) => schema.required("Guarantor name is required"),
     }),
-    guarantorCNIC: Yup.number().when("saleType", {
+    guarantorCNIC: Yup.string().when("saleType", {
       is: 1,
       then: (schema) =>
         schema
-          .typeError("CNIC must be a number")
           .required("Guarantor CNIC is required")
-          .test(
-            "len",
-            "CNIC must be exactly 13 digits",
-            (val: any) => val && val.toString().length === 13,
-          ),
+          .test("len", "CNIC must be exactly 13 digits", (val) => {
+            if (!val) return false;
+            return val.replace(/\D/g, "").length === 13;
+          }),
     }),
     guarantorPhone: Yup.string().when("saleType", {
       is: 1,
@@ -472,10 +506,14 @@ const CreateSale: React.FC = () => {
                   className="h-fit  col-span-1"
                   innerClassName="px-3 py-2 !border-gray-300"
                   label="Customer CNIC"
-                  placeholder="Enter Customer CNIC"
+                  placeholder="XXXXX-XXXXXXX-X"
+                  maxLength={15}
                   value={formik.values.customerCNIC}
                   onChange={(e) =>
-                    formik.setFieldValue("customerCNIC", e?.target?.value)
+                    formik.setFieldValue(
+                      "customerCNIC",
+                      formatCNIC(e?.target?.value),
+                    )
                   }
                   error={
                     formik.errors.customerCNIC &&
@@ -491,6 +529,7 @@ const CreateSale: React.FC = () => {
                   type="number"
                   placeholder="Enter Customer Phone"
                   value={formik.values.customerPhone}
+                  onWheel={preventScrollChange}
                   onChange={(e) =>
                     formik.setFieldValue("customerPhone", e?.target?.value)
                   }
@@ -611,8 +650,10 @@ const CreateSale: React.FC = () => {
                             label="Selling Price"
                             labelClassName="text-sm"
                             required
+                            type="number"
                             innerClassName="px-3 py-2 !border-gray-300"
                             value={item.sellingPrice}
+                            onWheel={preventScrollChange}
                             onChange={(e) =>
                               formik.setFieldValue(
                                 `items.${index}.sellingPrice`,
@@ -760,10 +801,14 @@ const CreateSale: React.FC = () => {
                       className="h-fit"
                       innerClassName="px-3 py-2 !border-gray-300"
                       label="Guarantor CNIC"
-                      placeholder="Enter Guarantor CNIC"
+                      placeholder="XXXXX-XXXXXXX-X"
+                      maxLength={15}
                       value={formik.values.guarantorCNIC}
                       onChange={(e) =>
-                        formik.setFieldValue("guarantorCNIC", e?.target?.value)
+                        formik.setFieldValue(
+                          "guarantorCNIC",
+                          formatCNIC(e?.target?.value),
+                        )
                       }
                       error={
                         formik.errors.guarantorCNIC &&
@@ -798,6 +843,7 @@ const CreateSale: React.FC = () => {
                       type="number"
                       placeholder="Enter Guarantor Phone"
                       value={formik.values.guarantorPhone}
+                      onWheel={preventScrollChange}
                       onChange={(e) =>
                         formik.setFieldValue("guarantorPhone", e?.target?.value)
                       }
@@ -838,12 +884,25 @@ const CreateSale: React.FC = () => {
                       placeholder="Enter advance amount"
                       value={formik.values.installmentAdvancePaid}
                       type="number"
-                      onChange={(e) =>
+                      onWheel={preventScrollChange}
+                      onChange={(e) => {
                         formik.setFieldValue(
                           "installmentAdvancePaid",
                           e?.target?.value,
-                        )
-                      }
+                        );
+                        // Recalculate and sync installmentAmount when advance changes
+                        const newAdvance = Number(e?.target?.value || 0);
+                        const count = Number(
+                          formik.values.installmentCount || 0,
+                        );
+                        if (count > 0) {
+                          const newPer = (totalAmount - newAdvance) / count;
+                          formik.setFieldValue(
+                            "installmentAmount",
+                            parseFloat(newPer.toFixed(2)),
+                          );
+                        }
+                      }}
                       error={
                         formik.errors.installmentAdvancePaid &&
                         formik.touched.installmentAdvancePaid &&
@@ -856,16 +915,28 @@ const CreateSale: React.FC = () => {
                       innerClassName="px-3 py-2 !border-gray-300"
                       label="Total Installments"
                       placeholder="Enter No of installments"
+                      type="number"
                       value={formik.values.installmentCount}
+                      onWheel={preventScrollChange}
                       onChange={(e) => {
                         formik.setFieldValue(
                           "installmentCount",
                           e?.target?.value,
                         );
-                        // formik.setFieldValue(
-                        //   "installmentAmount",
-                        //   perInstallment,
-                        // );
+                        // Recalculate and sync installmentAmount when count changes
+                        const newCount = Number(e?.target?.value || 0);
+                        const advance = Number(
+                          formik.values.installmentAdvancePaid || 0,
+                        );
+                        if (newCount > 0) {
+                          const newPer = (totalAmount - advance) / newCount;
+                          formik.setFieldValue(
+                            "installmentAmount",
+                            parseFloat(newPer.toFixed(2)),
+                          );
+                        } else {
+                          formik.setFieldValue("installmentAmount", null);
+                        }
                       }}
                       error={
                         formik.errors.installmentCount &&
@@ -875,12 +946,13 @@ const CreateSale: React.FC = () => {
                     />
                     <FormInput
                       required
-                      className="h-fit  col-span-1"
+                      className="h-fit col-span-1"
                       innerClassName="px-3 py-2 !border-gray-300"
                       label="Installment Amount"
                       placeholder="Enter installment amount"
-                      value={perInstallment || formik.values.installmentAmount}
-                      disabled
+                      type="number"
+                      value={formik.values.installmentAmount ?? ""}
+                      onWheel={preventScrollChange}
                       onChange={(e) =>
                         formik.setFieldValue(
                           "installmentAmount",
@@ -894,6 +966,16 @@ const CreateSale: React.FC = () => {
                       }
                     />
                   </div>
+                  {/* Hint row showing the calculated expected value */}
+                  {installmentCount > 0 && (
+                    <p className="text-xs text-gray-400 mt-1">
+                      Calculated amount: Rs{" "}
+                      {perInstallment % 1 === 0
+                        ? perInstallment.toLocaleString()
+                        : perInstallment.toFixed(2)}{" "}
+                      per installment
+                    </p>
+                  )}
                 </div>
               </>
             )}
@@ -1156,7 +1238,7 @@ const CreateSale: React.FC = () => {
             customer={{
               name: formik.values.customerName,
               phone: formik.values.customerPhone,
-              cnic: formik.values.customerCNIC,
+              cnic: formik.values.customerCNIC, // already masked, fine for display
               address: formik.values.customerAddress,
             }}
             items={formik.values.items}

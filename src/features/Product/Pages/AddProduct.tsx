@@ -113,7 +113,7 @@ const AddProduct: React.FC = () => {
     {
       name: "Description",
       label: "Product Description",
-      value: GetProductData?.Data?.Description,
+      value: GetProductData?.Data?.ProductDescription,
       required: false,
     },
   ];
