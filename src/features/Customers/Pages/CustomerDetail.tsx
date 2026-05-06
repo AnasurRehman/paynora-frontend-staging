@@ -346,7 +346,7 @@ const CustomerDetail: React.FC = () => {
               label: "Payment Date",
               entity: "date",
               value: new Date(),
-              className: "z-[99] bg-red-400",
+              // className: "z-[99] ",
             },
             {
               name: "amountPaid",
