@@ -58,6 +58,7 @@ const CustomerDetail: React.FC = () => {
       CustomerID,
       installmentPlanId,
       amountPaid: +values.amountPaid,
+      PaidOn: values.PaidOn,
     }).then((res: any) => {
       setInstallmentPlanId(null);
       if (res?.data) {
@@ -231,11 +232,24 @@ const CustomerDetail: React.FC = () => {
                       columnAlignClassName: "py-2",
                     },
                     {
+                      key: "PaidOn",
+                      label: "Paid On",
+                      render: (e) => (
+                        <h1>
+                          {e?.PaidOn ? format(e?.PaidOn, "dd/MM/yyy") : "--"}
+                        </h1>
+                      ),
+                      dataClassName: "text-center",
+                      tableHeaderClassName: "justify-center",
+                      columnAlignClassName: "py-2",
+                    },
+                    {
                       key: "ExpectedAmount",
                       label: "Expected Amount",
                       dataClassName: "text-center",
                       tableHeaderClassName: "justify-center",
                       columnAlignClassName: "py-2",
+                      render: (e) => <h1>Rs {e?.ExpectedAmount}</h1>,
                     },
                     {
                       key: "PaidAmount",
@@ -243,6 +257,12 @@ const CustomerDetail: React.FC = () => {
                       dataClassName: "text-center",
                       tableHeaderClassName: "justify-center",
                       columnAlignClassName: "py-2",
+                      render: (e) =>
+                        e?.PaidAmount ? (
+                          <h1>Rs {e?.PaidAmount}</h1>
+                        ) : (
+                          <h1>--</h1>
+                        ),
                     },
                     {
                       key: "Status",
@@ -321,6 +341,13 @@ const CustomerDetail: React.FC = () => {
           setOpen={() => setInstallmentPlanId(null)}
           formId="installment"
           fields={[
+            {
+              name: "PaidOn",
+              label: "Payment Date",
+              entity: "date",
+              value: new Date(),
+              className: "z-[99] bg-red-400",
+            },
             {
               name: "amountPaid",
               label: "Installment Amount",

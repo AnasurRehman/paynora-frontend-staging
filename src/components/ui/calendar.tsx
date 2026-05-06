@@ -47,10 +47,10 @@ function Calendar({
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
-        "bg-white rounded-md  group/calendar p-3 [--cell-size:--spacing(8)] ",
+        "bg-white z-[1100]! rounded-md  group/calendar p-3 [--cell-size:--spacing(8)] ",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
-        className
+        className,
       )}
       captionLayout={captionLayout}
       formatters={{
@@ -62,34 +62,34 @@ function Calendar({
         root: cn("w-fit ", defaultClassNames.root),
         months: cn(
           "flex gap-4 flex-col md:flex-row  relative ",
-          defaultClassNames.months
+          defaultClassNames.months,
         ),
         month: cn("flex  flex-col w-full gap-2", defaultClassNames.month),
         nav: cn(
           "flex  items-center gap-1 w-full absolute top-0 inset-x-0 justify-between ",
-          defaultClassNames.nav
+          defaultClassNames.nav,
         ),
         button_previous: cn(
           buttonVariants({ variant: buttonVariant }),
           "size-6 mt-1 p-0 select-none hover:bg-text-primary hover:text-white  !rounded-full ",
-          defaultClassNames.button_previous
+          defaultClassNames.button_previous,
         ),
         button_next: cn(
           buttonVariants({ variant: buttonVariant }),
           "size-6 mt-1 p-0 select-none hover:bg-text-primary hover:text-white  !rounded-full ",
-          defaultClassNames.button_next
+          defaultClassNames.button_next,
         ),
         month_caption: cn(
           "flex  items-center justify-center h-(--cell-size) w-full px-(--cell-size) ",
-          defaultClassNames.month_caption
+          defaultClassNames.month_caption,
         ),
         dropdowns: cn(
           "w-full flex items-center text-sm font-medium justify-center h-(--cell-size)  gap-1.5",
-          defaultClassNames.dropdowns
+          defaultClassNames.dropdowns,
         ),
         dropdown_root: cn(
           "relative has-focus:border-ring border-gray-300 border-input shadow-xs has-focus:ring-ring/50 has-focus:ring-[3px] rounded-md",
-          defaultClassNames.dropdown_root
+          defaultClassNames.dropdown_root,
         ),
         dropdown: cn("absolute inset-0 opacity-0 ", defaultClassNames.dropdown),
         caption_label: cn(
@@ -97,44 +97,44 @@ function Calendar({
           captionLayout === "label"
             ? "text-sm"
             : "rounded-md pl-2 pr-1 flex items-center gap-1 text-sm h-8 [&>svg]:text-muted-foreground [&>svg]:size-3.5",
-          defaultClassNames.caption_label
+          defaultClassNames.caption_label,
         ),
         table: "w-full border-collapse ",
         weekdays: cn("flex ", defaultClassNames.weekdays),
         weekday: cn(
           "text-muted-foreground font-black !font-inter text-text-primary rounded-md flex-1 text-[0.8rem] select-none",
-          defaultClassNames.weekday
+          defaultClassNames.weekday,
         ),
         week: cn("flex w-full mt-2", defaultClassNames.week),
         week_number_header: cn(
           "select-none w-(--cell-size) ",
-          defaultClassNames.week_number_header
+          defaultClassNames.week_number_header,
         ),
         week_number: cn(
           "text-[0.8rem] select-none text-muted-foreground ",
-          defaultClassNames.week_number
+          defaultClassNames.week_number,
         ),
         day: cn(
           "relative w-full text-text-secondary h-full p-0 text-center [&:first-child[data-selected=true]_button]:rounded-l-md [&:last-child[data-selected=true]_button]:rounded-r-md group/day aspect-square select-none",
-          defaultClassNames.day
+          defaultClassNames.day,
         ),
         range_start: cn(
           "rounded-l-md bg-accent",
-          defaultClassNames.range_start
+          defaultClassNames.range_start,
         ),
         range_middle: cn("rounded-none", defaultClassNames.range_middle),
         range_end: cn("rounded-r-md bg-accent", defaultClassNames.range_end),
         today: cn(
           "!bg-primary !text-white rounded-md data-[selected=true]:rounded-none",
-          defaultClassNames.today
+          defaultClassNames.today,
         ),
         outside: cn(
           "text-muted-foreground aria-selected:text-muted-foreground",
-          defaultClassNames.outside
+          defaultClassNames.outside,
         ),
         disabled: cn(
           "text-muted-foreground opacity-50",
-          defaultClassNames.disabled
+          defaultClassNames.disabled,
         ),
         hidden: cn("invisible", defaultClassNames.hidden),
         ...classNames,
@@ -199,7 +199,7 @@ function CalendarDayButton({
       className={cn(
         "data-[selected-single=true]:bg-primary data-[selected-single=true]:text-white data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-ring/50 dark:hover:text-accent-foreground flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-[3px] data-[range-end=true]:rounded-md data-[range-end=true]:rounded-r-md data-[range-middle=true]:rounded-none data-[range-start=true]:rounded-md data-[range-start=true]:rounded-l-md [&>span]:text-xs [&>span]:opacity-70",
         defaultClassNames.day,
-        className
+        className,
       )}
       {...props}
     />
@@ -237,7 +237,7 @@ function CustomDropdown({
           className={cn(
             "!h-7 w-full px-3 font-inter text-sm focus:outline-none focus:ring-0 focus:ring-gray-300",
             "flex items-center border border-border-gray bg-white rounded-[5.6px]",
-            value ? "text-black" : "text-gray-500"
+            value ? "text-black" : "text-gray-500",
           )}
         >
           {value ? <SelectValue /> : "Select Value"}
@@ -249,7 +249,7 @@ function CustomDropdown({
                 key={index}
                 value={String(option.value)}
                 className={cn(
-                  "w-full px-3 py-2 text-sm text-gray-500 !hover:text-primary-700 focus:bg-primary focus:text-white"
+                  "w-full px-3 py-2 text-sm text-gray-500 !hover:text-primary-700 focus:bg-primary focus:text-white",
                 )}
               >
                 {option.label}
@@ -384,7 +384,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
           className={cn(
             "rounded-md border px-3.5 h-9.5",
             error ? "border-error-maindark" : "border-border-gray",
-            triggerClassName
+            triggerClassName,
           )}
         >
           <button
@@ -394,11 +394,11 @@ const DatePicker: React.FC<DatePickerProps> = ({
           >
             <span
               className={cn(
-                date ? "text-gray-900 w-full" : "text-gray-400 w-full text-md"
+                date ? "text-gray-900 w-full" : "text-gray-400 w-full text-md",
               )}
             >
               <div className="flex justify-between w-full items-center">
-                {date ? formatDate(date) : placeholder ?? "DD-MM-YYYY"}
+                {date ? formatDate(date) : (placeholder ?? "DD-MM-YYYY")}
                 <Calendar1Icon className="text-text-primary ml-2" size={16} />
               </div>
             </span>
@@ -406,7 +406,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="w-auto rounded-md p-0 shadow-md border-gray-300 z-[1000]"
+          className="w-auto rounded-md p-0 shadow-md border-gray-300 z-[1100]!"
         >
           <Calendar
             mode="single"
@@ -464,7 +464,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
                           className={cn(
                             "size-4",
                             className,
-                            isJan2025 && "!hover:bg-white"
+                            isJan2025 && "!hover:bg-white",
                           )}
                           {...props}
                         />
@@ -523,7 +523,7 @@ const CustomTimePicker: React.FC<TimePickerProps> = ({
 
   const [hour, setHour] = React.useState<number>(twelveHour);
   const [minute, setMinute] = React.useState<number>(
-    roundedMinute === 60 ? 55 : roundedMinute // ensure 55 instead of 60
+    roundedMinute === 60 ? 55 : roundedMinute, // ensure 55 instead of 60
   );
   const [ampm, setAmPm] = React.useState<"AM" | "PM">(ampmInitial);
   const [open, setOpen] = React.useState(false);
@@ -544,7 +544,7 @@ const CustomTimePicker: React.FC<TimePickerProps> = ({
   const handleSelect = (h: number, m: number, p: "AM" | "PM") => {
     const formatted = `${String(h).padStart(2, "0")}:${String(m).padStart(
       2,
-      "0"
+      "0",
     )} ${p}`;
     onTimeChange(formatted);
     setOpen(false);
@@ -557,10 +557,10 @@ const CustomTimePicker: React.FC<TimePickerProps> = ({
     if (open) {
       setTimeout(() => {
         const selectedHour = hourRef.current?.querySelector(
-          `[data-hour="${hour}"]`
+          `[data-hour="${hour}"]`,
         ) as HTMLElement;
         const selectedMinute = minuteRef.current?.querySelector(
-          `[data-minute="${minute}"]`
+          `[data-minute="${minute}"]`,
         ) as HTMLElement;
 
         selectedHour?.scrollIntoView({ block: "start", behavior: "auto" });
@@ -577,7 +577,7 @@ const CustomTimePicker: React.FC<TimePickerProps> = ({
           className={cn(
             "rounded-md border px-3.5 h-9.5",
             error ? "border-error-maindark" : "border-border-gray",
-            triggerClassName
+            triggerClassName,
           )}
         >
           <button
@@ -587,7 +587,7 @@ const CustomTimePicker: React.FC<TimePickerProps> = ({
           >
             <span
               className={cn(
-                value ? "text-gray-900 w-full" : "text-gray-400 w-full text-md"
+                value ? "text-gray-900 w-full" : "text-gray-400 w-full text-md",
               )}
             >
               {value || placeholder || "HH:MM AM"}
@@ -613,7 +613,7 @@ const CustomTimePicker: React.FC<TimePickerProps> = ({
                   onClick={() => handleSelect(h, minute, ampm)}
                   className={cn(
                     "px-3 py-1.5 rounded-md text-sm hover:bg-primary/10 hover:text-gray-400",
-                    h === hour && "bg-primary text-white"
+                    h === hour && "bg-primary text-white",
                   )}
                 >
                   {String(h).padStart(2, "0")}
@@ -633,7 +633,7 @@ const CustomTimePicker: React.FC<TimePickerProps> = ({
                   onClick={() => handleSelect(hour, m, ampm)}
                   className={cn(
                     "px-3 py-1.5 rounded-md text-sm hover:bg-primary/10 hover:text-gray-400",
-                    m === minute && "bg-primary text-white"
+                    m === minute && "bg-primary text-white",
                   )}
                 >
                   {String(m).padStart(2, "0")}
@@ -649,7 +649,7 @@ const CustomTimePicker: React.FC<TimePickerProps> = ({
                   onClick={() => handleSelect(hour, minute, p as "AM" | "PM")}
                   className={cn(
                     "px-3 py-1.5 rounded-md text-sm hover:bg-primary/10 hover:text-gray-400",
-                    ampm === p && "bg-primary text-white"
+                    ampm === p && "bg-primary text-white",
                   )}
                 >
                   {p}

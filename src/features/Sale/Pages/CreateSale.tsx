@@ -135,7 +135,19 @@ const CreateSale: React.FC = () => {
     setProductLocalSearch(validatedValue);
   };
 
+  const isGuarantorFilled = (values: any) => {
+    return (
+      values.guarantorName ||
+      values.guarantorCNIC ||
+      values.guarantorPhone ||
+      values.guarantorRelation ||
+      values.guarantorAddress
+    );
+  };
+
   const handleCreateSale = async (e: any) => {
+    const hasGuarantor = isGuarantorFilled(e);
+
     const payload = {
       customer: {
         name: e.customerName,
@@ -151,19 +163,20 @@ const CreateSale: React.FC = () => {
       installment:
         e.saleType === 1
           ? {
-              advancePaid: e?.installmentAdvancePaid,
-              installmentCount: e?.installmentCount,
-              installmentAmount: e?.installmentAmount,
+              advancePaid: e.installmentAdvancePaid,
+              installmentCount: e.installmentCount,
+              installmentAmount: e.installmentAmount,
             }
           : null,
+
       guarantor:
-        e.saleType === 1
+        e.saleType === 1 && hasGuarantor
           ? {
-              name: e?.guarantorName,
-              cnic: e?.guarantorCNIC?.replace(/\D/g, ""),
-              phone: e?.guarantorPhone,
-              relation: e?.guarantorRelation,
-              address: e?.guarantorAddress,
+              name: e.guarantorName,
+              cnic: e.guarantorCNIC?.replace(/\D/g, ""),
+              phone: e.guarantorPhone,
+              relation: e.guarantorRelation,
+              address: e.guarantorAddress,
             }
           : null,
     };
@@ -186,12 +199,12 @@ const CreateSale: React.FC = () => {
 
   const validationSchema = Yup.object({
     customerName: Yup.string().required("Customer name is required"),
+
     customerPhone: Yup.string()
       .required("Customer phone is required")
       .test("phone-format", "Invalid format", function (value) {
         if (!value) return false;
 
-        // 1. Check if user typed '92' without the '+'
         if (value.startsWith("92")) {
           return this.createError({
             message:
@@ -199,7 +212,6 @@ const CreateSale: React.FC = () => {
           });
         }
 
-        // 2. If it starts with +92, check for exactly 13 characters
         if (value.startsWith("+92")) {
           return value.length === 13
             ? true
@@ -208,7 +220,6 @@ const CreateSale: React.FC = () => {
               });
         }
 
-        // 3. Otherwise, check for exactly 11 digits (Standard local format)
         if (value.length !== 11) {
           return this.createError({
             message: "Local format must be exactly 11 digits",
@@ -218,12 +229,14 @@ const CreateSale: React.FC = () => {
         return true;
       })
       .matches(/^\+?\d+$/, "Phone must contain only numbers and a '+' prefix"),
+
     customerCNIC: Yup.string()
       .required("Customer CNIC is required")
       .test("len", "CNIC must be exactly 13 digits", (val) => {
         if (!val) return false;
         return val.replace(/\D/g, "").length === 13;
       }),
+
     customerAddress: Yup.string().required("Customer address is required"),
 
     saleType: Yup.number().oneOf([0, 1]).required("Sale type is required"),
@@ -258,7 +271,7 @@ const CreateSale: React.FC = () => {
       )
       .min(1, "At least one product is required"),
 
-    /* INSTALLMENT ONLY */
+    /* INSTALLMENT */
     installmentAdvancePaid: Yup.number()
       .nullable()
       .when("saleType", {
@@ -268,7 +281,6 @@ const CreateSale: React.FC = () => {
             .typeError("Advance must be a number")
             .min(0, "Advance cannot be negative")
             .required("Advance is required"),
-        otherwise: (schema) => schema.notRequired(),
       }),
 
     installmentCount: Yup.number()
@@ -280,7 +292,6 @@ const CreateSale: React.FC = () => {
             .typeError("Installment count must be a number")
             .min(1, "Minimum 1 installment")
             .required("Installment count is required"),
-        otherwise: (schema) => schema.notRequired(),
       }),
 
     installmentAmount: Yup.number()
@@ -294,93 +305,65 @@ const CreateSale: React.FC = () => {
             .required("Installment amount is required")
             .test(
               "matches-calculated",
-              "Amount doesn't match: (Total − Advance) ÷ No. of Installments",
+              "Amount doesn't match: (Total − Advance) ÷ Installments",
               function (value) {
                 const { installmentAdvancePaid, installmentCount, items } =
                   this.parent;
-                if (
-                  !value ||
-                  !installmentCount ||
-                  Number(installmentCount) <= 0
-                )
-                  return true;
+
+                if (!value || !installmentCount) return true;
+
                 const total = (items ?? []).reduce(
                   (sum: number, item: any) =>
                     sum + Number(item?.sellingPrice || 0),
                   0,
                 );
+
                 const calculated =
                   (total - Number(installmentAdvancePaid || 0)) /
                   Number(installmentCount);
-                // Allow up to 1 rupee rounding tolerance
+
                 return Math.abs(Number(value) - calculated) < 1;
               },
             ),
-        otherwise: (schema) => schema.notRequired(),
       }),
 
-    guarantorName: Yup.string().when("saleType", {
-      is: 1,
-      then: (schema) => schema.required("Guarantor name is required"),
-    }),
-    guarantorCNIC: Yup.string().when("saleType", {
-      is: 1,
-      then: (schema) =>
-        schema
-          .required("Guarantor CNIC is required")
-          .test("len", "CNIC must be exactly 13 digits", (val) => {
-            if (!val) return false;
-            return val.replace(/\D/g, "").length === 13;
-          }),
-    }),
-    guarantorPhone: Yup.string().when("saleType", {
-      is: 1,
-      then: (schema) =>
-        schema
-          .required("Guarantor phone is required")
-          .test("phone-format", "Invalid format", function (value) {
-            if (!value) return false;
+    /* GUARANTOR (NO CYCLIC DEPENDENCY) */
+    guarantorName: Yup.string(),
+    guarantorCNIC: Yup.string(),
+    guarantorPhone: Yup.string(),
+    guarantorRelation: Yup.string(),
+    guarantorAddress: Yup.string(),
+  }).test(
+    "guarantor-validation",
+    "Fill all guarantor fields or leave all empty",
+    function (values) {
+      const {
+        saleType,
+        guarantorName,
+        guarantorCNIC,
+        guarantorPhone,
+        guarantorRelation,
+        guarantorAddress,
+      } = values;
 
-            // 1. Check if user typed '92' without the '+'
-            if (value.startsWith("92")) {
-              return this.createError({
-                message:
-                  "Phone starting with 92 must include '+' prefix (e.g., +92)",
-              });
-            }
+      if (saleType !== 1) return true;
 
-            // 2. If it starts with +92, check for exactly 13 characters
-            if (value.startsWith("+92")) {
-              return value.length === 13
-                ? true
-                : this.createError({
-                    message: "Phone (+92) must be 13 characters total",
-                  });
-            }
+      const fields = [
+        guarantorName,
+        guarantorCNIC,
+        guarantorPhone,
+        guarantorRelation,
+        guarantorAddress,
+      ];
 
-            // 3. Otherwise, check for exactly 11 digits (Standard local format)
-            if (value.length !== 11) {
-              return this.createError({
-                message: "Local format must be exactly 11 digits",
-              });
-            }
+      const anyFilled = fields.some((f) => f && f.toString().trim() !== "");
+      const allFilled = fields.every((f) => f && f.toString().trim() !== "");
 
-            return true;
-          })
-          .matches(
-            /^\+?\d+$/,
-            "Phone must contain only numbers and a '+' prefix",
-          ),
-    }),
-    guarantorRelation: Yup.string().when("saleType", {
-      is: 1,
-      then: (schema) => schema.required("Guarantor relation is required"),
-    }),
-    guarantorAddress: Yup.string().when("saleType", {
-      is: 1,
-      then: (schema) => schema.required("Guarantor address is required"),
-    }),
-  });
+      if (!anyFilled) return true;
+
+      return allFilled;
+    },
+  );
 
   const initialValues = {
     customerID: null,
