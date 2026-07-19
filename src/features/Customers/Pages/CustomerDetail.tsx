@@ -20,6 +20,8 @@ import {
 import { format } from "date-fns";
 import { SimpleTable } from "@/components/ui/table";
 import * as Yup from "yup";
+import ExportableSection from "@/components/ui/exportablePDF";
+import ExportPlainTable from "../Components/ExportPlainTable";
 
 const CustomerDetail: React.FC = () => {
   const { CustomerID } = useParams();
@@ -75,6 +77,26 @@ const CustomerDetail: React.FC = () => {
         });
     });
   };
+
+  const statusBadge = (status: string) => {
+    const isPaid = status?.toLowerCase() === "paid";
+    return (
+      <span
+        style={{
+          display: "inline-block",
+          padding: "2px 10px",
+          borderRadius: "9999px",
+          color: "#ffffff",
+          fontSize: "10px",
+          fontWeight: 600,
+          background: isPaid ? "#22c55e" : "#fb923c",
+        }}
+      >
+        {status}
+      </span>
+    );
+  };
+
   return (
     <div>
       {isLoading || isFetching ? (
@@ -113,7 +135,12 @@ const CustomerDetail: React.FC = () => {
             <h1 className="font-semibold text-textBlack">Customer Address:</h1>
             <p className="font-normal text-gray-800">{Details?.Address}</p>
           </div>
-          <div className="bg-white rounded-lg shadow-sm p-4">
+
+          {/* Ledger summary - exportable */}
+          <ExportableSection
+            filename={`ledger-${Details?.Name ?? CustomerID}`}
+            className="bg-white rounded-lg shadow-sm p-4"
+          >
             <h1 className="text-xl font-bold text-textBlack">
               Customer Ledger
             </h1>
@@ -136,12 +163,127 @@ const CustomerDetail: React.FC = () => {
                 <p>Rs {Ledger?.Balance}</p>
               </div>
             </div>
-          </div>
+          </ExportableSection>
+
           {InstallmentSales?.length > 0 &&
             InstallmentSales?.map((installment: any, index: number) => (
-              <div
+              <ExportableSection
                 key={index}
+                filename={`installment-${installment?.Products?.[0]?.ProductName ?? index}-${CustomerID}`}
                 className="bg-white rounded-lg shadow-sm p-4 space-y-3"
+                exportContent={
+                  <div style={{ fontFamily: "inherit", color: "#111827" }}>
+                    <h1
+                      style={{
+                        fontSize: "16px",
+                        fontWeight: 700,
+                        marginBottom: "10px",
+                      }}
+                    >
+                      Installment Details for{" "}
+                      {installment?.Products?.[0]?.ProductName}
+                    </h1>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "40px",
+                        fontSize: "12px",
+                        marginBottom: "12px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "4px",
+                        }}
+                      >
+                        <div>
+                          <b>Start Date:</b>{" "}
+                          {format(installment?.CreatedOn, "dd/MM/yyyy")}
+                        </div>
+                        <div>
+                          <b>Selling Price:</b> Rs{" "}
+                          {installment?.Products?.[0]?.SellingPrice}
+                        </div>
+                        <div>
+                          <b>Advance Paid:</b> Rs{" "}
+                          {installment?.InstallmentPlan?.AdvancePaid}
+                        </div>
+                        <div>
+                          <b>Monthly Installment:</b> Rs{" "}
+                          {installment?.InstallmentPlan?.InstallmentAmount}
+                        </div>
+                        <div>
+                          <b>Total Installments:</b>{" "}
+                          {installment?.InstallmentPlan?.InstallmentCount}
+                        </div>
+                        <div>
+                          <b>Remaining Amount:</b> Rs{" "}
+                          {installment?.InstallmentPlan?.RemainingAmount}
+                        </div>
+                      </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "4px",
+                        }}
+                      >
+                        <div>
+                          <b>Guarantor Name:</b> {installment?.Guarantor?.Name}
+                        </div>
+                        <div>
+                          <b>Guarantor Phone:</b>{" "}
+                          {installment?.Guarantor?.Phone}
+                        </div>
+                        <div>
+                          <b>Guarantor CNIC:</b> {installment?.Guarantor?.CNIC}
+                        </div>
+                        <div>
+                          <b>Guarantor Address:</b>{" "}
+                          {installment?.Guarantor?.Address}
+                        </div>
+                      </div>
+                    </div>
+                    <ExportPlainTable
+                      data={installment?.InstallmentPlan?.Schedule ?? []}
+                      columns={[
+                        {
+                          key: "InstallmentNumber",
+                          label: "Installment No.",
+                        },
+                        {
+                          key: "DueDate",
+                          label: "Due Date",
+                          render: (e) => format(e?.DueDate, "dd/MM/yyyy"),
+                        },
+                        {
+                          key: "PaidOn",
+                          label: "Paid On",
+                          render: (e) =>
+                            e?.PaidOn ? format(e?.PaidOn, "dd/MM/yyyy") : "--",
+                        },
+                        {
+                          key: "ExpectedAmount",
+                          label: "Expected Amount",
+                          render: (e) => `Rs ${e?.ExpectedAmount}`,
+                        },
+                        {
+                          key: "PaidAmount",
+                          label: "Paid Amount",
+                          render: (e) =>
+                            e?.PaidAmount ? `Rs ${e?.PaidAmount}` : "--",
+                        },
+                        {
+                          key: "Status",
+                          label: "Status",
+                          render: (e) => statusBadge(e?.Status),
+                        },
+                      ]}
+                    />
+                  </div>
+                }
               >
                 <h1 className="text-xl font-bold text-textBlack">
                   Installment Details for{" "}
@@ -294,10 +436,46 @@ const CustomerDetail: React.FC = () => {
                     },
                   ]}
                 />
-              </div>
+              </ExportableSection>
             ))}
+
           {FullSales?.length > 0 && (
-            <div className="bg-white rounded-lg shadow-sm p-4 space-y-2">
+            <ExportableSection
+              filename={`cash-sales-${CustomerID}`}
+              className="bg-white rounded-lg shadow-sm p-4 space-y-2"
+              exportContent={
+                <div style={{ fontFamily: "inherit", color: "#111827" }}>
+                  <h1
+                    style={{
+                      fontSize: "16px",
+                      fontWeight: 700,
+                      marginBottom: "10px",
+                    }}
+                  >
+                    Cash Sale Details
+                  </h1>
+                  <ExportPlainTable
+                    data={FullSales}
+                    columns={[
+                      {
+                        key: "CreatedOn",
+                        label: "Created On",
+                        render: (e) => format(e?.CreatedOn, "dd/MM/yyyy"),
+                      },
+                      {
+                        key: "ProductName",
+                        label: "Product Name",
+                      },
+                      {
+                        key: "SellingPrice",
+                        label: "Selling Price",
+                        render: (e) => `Rs ${e?.SellingPrice}`,
+                      },
+                    ]}
+                  />
+                </div>
+              }
+            >
               <h1 className="text-xl font-bold text-textBlack">
                 Cash Sale Details
               </h1>
@@ -330,7 +508,7 @@ const CustomerDetail: React.FC = () => {
                   },
                 ]}
               />
-            </div>
+            </ExportableSection>
           )}
         </div>
       )}

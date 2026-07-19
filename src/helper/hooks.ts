@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { ActionConfig, ActionState } from "@/components/types";
-import { useDeleteDynamicDataMutation, usePatchDynamicDataWithoutFormDataMutation } from "@/features/services";
+import {
+  useDeleteDynamicDataMutation,
+  usePatchDynamicDataWithoutFormDataMutation,
+} from "@/features/services";
 
 export const useParamNavigation = () => {
   const navigate = useNavigate();
@@ -26,7 +29,10 @@ export const useMediaQuery = (query: string): boolean => {
   return matches;
 };
 
-export const debounce = <T extends (...args: any[]) => void>(func: T, wait: number): ((...args: Parameters<T>) => void) => {
+export const debounce = <T extends (...args: any[]) => void>(
+  func: T,
+  wait: number,
+): ((...args: Parameters<T>) => void) => {
   let timeout: NodeJS.Timeout | null = null;
 
   return (...args: Parameters<T>) => {
@@ -67,8 +73,10 @@ export const useEntityActions = (config: ActionConfig) => {
     open: false,
     message: "",
   });
-  const [updateStatus, { isLoading: isStatusUpdating }] = usePatchDynamicDataWithoutFormDataMutation();
-  const [deleteData, { isLoading: isDeleteLoading }] = useDeleteDynamicDataMutation();
+  const [updateStatus, { isLoading: isStatusUpdating }] =
+    usePatchDynamicDataWithoutFormDataMutation();
+  const [deleteData, { isLoading: isDeleteLoading }] =
+    useDeleteDynamicDataMutation();
 
   const handleAction = async (type: string, id: string | number) => {
     const actionConfig = config.apiActionMap[type];

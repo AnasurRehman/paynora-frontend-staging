@@ -14,6 +14,14 @@ import {
 } from "../table/pdfx-table";
 import { PageFooter } from "../page-footer/pdfx-page-footer";
 
+interface InstallmentScheduleItem {
+  InstallmentNumber: number;
+  DueDate: string;
+  Amount?: number;
+  ExpectedAmount?: number;
+  Status: string;
+}
+
 export interface InvoiceProps {
   title: string;
   logo: string;
@@ -30,9 +38,11 @@ export interface InvoiceProps {
   totalAmount: number;
   remaining: number | string;
   installment?: {
-    advancePaid: string | number;
-    installmentCount: string | number;
-    installmentAmount: string | number;
+    // installmentCount: number;
+    installmentAmount?: number | null;
+    advancePaid: number;
+    remaining?: number;
+    schedule?: InstallmentScheduleItem[];
   };
   guarantor?: {
     name: string;
@@ -41,6 +51,7 @@ export interface InvoiceProps {
     address: string;
     relation: string;
   };
+  schedule?: InstallmentScheduleItem[];
 }
 
 const Invoice: React.FC<InvoiceProps> = ({
@@ -55,7 +66,9 @@ const Invoice: React.FC<InvoiceProps> = ({
   remaining,
   guarantor,
   installment,
+  schedule = [],
 }) => {
+  console.log("🚀 ~ Invoice ~ schedule:", schedule);
   const theme = usePdfxTheme();
   return (
     <PdfxThemeProvider theme={theme}>
@@ -320,6 +333,54 @@ const Invoice: React.FC<InvoiceProps> = ({
               </>
             )}
           </View>
+          {schedule.length > 0 && (
+            <>
+              <Divider />
+
+              <Text
+                weight="bold"
+                variant="lg"
+                style={{ marginTop: 20, marginBottom: 10 }}
+              >
+                Installment Schedule
+              </Text>
+
+              <Table variant="striped">
+                <TableHeader>
+                  <TableRow header>
+                    <TableCell>#</TableCell>
+                    <TableCell>Due Date</TableCell>
+                    <TableCell>Amount</TableCell>
+                    <TableCell>Status</TableCell>
+                  </TableRow>
+                </TableHeader>
+
+                <TableBody>
+                  {schedule.map((item, index) => (
+                    <TableRow key={index}>
+                      <TableCell>{item.InstallmentNumber.toString()}</TableCell>
+
+                      <TableCell>
+                        {format(new Date(item.DueDate), "dd/MM/yyyy")}
+                      </TableCell>
+
+                      <TableCell>
+                        <Text
+                          style={{
+                            paddingTop: 10,
+                          }}
+                        >
+                          Rs {item.Amount ? item.Amount.toString() : 0}
+                        </Text>
+                      </TableCell>
+
+                      <TableCell>{item.Status}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </>
+          )}
           <PageFooter
             centerText="Created By @Aureh"
             sticky={true}
