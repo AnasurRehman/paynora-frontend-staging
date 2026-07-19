@@ -1044,7 +1044,7 @@ export interface SalesCardProps {
   bgColor?: string;
   textColor?: string;
   iconBgColor?: string;
-  chartColor?: string;
+  chartColor?: string | any;
   chartData?: number[];
 }
 
